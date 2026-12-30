@@ -48,6 +48,7 @@ export const useListStore = defineStore(
       finishedItems.value.push({
         id: id.value++,
         text: currentItem.value,
+        finishedAt: Date.now(),
       })
     }
 

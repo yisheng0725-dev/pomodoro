@@ -39,7 +39,13 @@
 
       <v-col cols="12">
         <note-board v-if="list.finishedItems.length > 0">
-          <sticky-note v-for="item in list.finishedItems" :id="item.id" :key="item.id" done>
+          <sticky-note
+            v-for="item in list.finishedItems"
+            :id="item.id"
+            :key="item.id"
+            done
+            :finished-at="item.finishedAt"
+          >
             {{ item.text }}
 
             <template #actions>

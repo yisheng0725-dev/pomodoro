@@ -47,36 +47,46 @@
               2. 沒有目前事項也沒有未完成事項
             -->
             <v-btn
-              class="mx-1"
+              class="control"
+              :class="`control--${settings.theme.id}`"
               color="primary"
               :disabled="
                 status === STATUS.COUNTING || (list.currentItem.length === 0 && list.items.length === 0)
               "
-              icon="mdi-play"
+              prepend-icon="mdi-play"
+              stacked
               @click="onStartClick"
-            ></v-btn>
+            >開始</v-btn>
             <!--
               暫停按鈕停用條件
               1. 不是倒數中，因為只有倒數中才能暫停
             -->
             <v-btn
-              class="mx-1"
+              class="control"
+              :class="`control--${settings.theme.id}`"
               color="primary"
               :disabled="status !== STATUS.COUNTING"
-              icon="mdi-pause"
+              prepend-icon="mdi-pause"
+              stacked
               @click="onPauseClick"
-            ></v-btn>
+            >暫停</v-btn>
             <!--
               跳過按鈕停用條件
               1. 目前沒有事項，因為有事項才能跳過
             -->
             <v-btn
-              class="mx-1"
+              class="control"
+              :class="`control--${settings.theme.id}`"
               color="primary"
               :disabled="list.currentItem.length === 0"
-              icon="mdi-skip-next"
-              @click="finish"
-            ></v-btn>
+              prepend-icon="mdi-skip-next"
+              stacked
+              @click="finish(false)"
+            >跳過</v-btn>
+          </v-col>
+
+          <v-col cols="12">
+            <theme-scene :counting="status === STATUS.COUNTING" />
           </v-col>
         </v-row>
       </v-col>
@@ -90,10 +100,13 @@ import { computed, onUnmounted, ref } from 'vue'
 import DigitNumber from '@/components/DigitNumber.vue'
 import NoteBoard from '@/components/NoteBoard.vue'
 import StickyNote from '@/components/StickyNote.vue'
+import ThemeScene from '@/components/ThemeScene.vue'
+import { useHistoryStore } from '@/stores/history'
 import { useListStore } from '@/stores/list'
 import { useSettingsStore } from '@/stores/settings'
 import { useTimeStore } from '@/stores/time'
 
+const history = useHistoryStore()
 const list = useListStore()
 const settings = useSettingsStore()
 const time = useTimeStore()
@@ -156,12 +169,13 @@ const startTimer = () => {
   timer = setInterval(() => {
     time.updateTimeLeft(endTime)
     if (time.timeLeft <= 0) {
-      finish()
+      finish(true)
     }
   }, 250)
 }
 
-const finish = () => {
+// completed 是有沒有倒數到最後，按跳過是 false
+const finish = (completed) => {
   clearInterval(timer)
   status.value = STATUS.STOP
 
@@ -174,6 +188,7 @@ const finish = () => {
   // 休息不用放入已完成
   if (!time.isBreakTime) {
     list.finishCurrentItem()
+    history.addRecord(list.currentItem, completed)
   }
   list.clearCurrentItem()
 
@@ -209,6 +224,81 @@ const onPauseClick = () => {
   .timer {
     position: sticky;
     top: 88px;
+  }
+}
+
+/* 控制按鈕，預設是手繪墨線框，按下去會像紙片被壓下 */
+.control {
+  width: 88px;
+  height: 76px;
+  margin: 0 8px;
+  border: 2px solid rgb(var(--v-theme-on-surface));
+  border-radius: 28px 10px 24px 12px / 12px 26px 10px 28px;
+  box-shadow: 3px 4px 0 rgb(var(--v-theme-on-surface), 0.35);
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+
+.control:hover {
+  transform: translateY(-3px) rotate(-1.5deg);
+}
+
+.control:active {
+  box-shadow: none;
+  transform: translate(3px, 4px);
+}
+
+/* 郵戳手帳：郵票齒孔 */
+.control--stamp {
+  border: 5px dotted rgb(var(--v-theme-surface));
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* 植物標本冊：葉子 */
+.control--plant {
+  border-radius: 4px 40px;
+}
+
+/* 獨立書店：書籤，下方有缺角 */
+.control--book {
+  height: 96px;
+  padding-bottom: 20px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+  border: 0;
+  border-top: 6px solid rgb(var(--v-theme-margin));
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* 黑膠唱片行：唱片溝紋 */
+.control--vinyl {
+  width: 84px;
+  height: 84px;
+  background-image: repeating-radial-gradient(
+    circle,
+    transparent 0 5px,
+    rgb(var(--v-theme-on-primary), 0.14) 5px 6px
+  );
+  border-radius: 50%;
+}
+
+/* 手機上三個按鈕要排在同一列 */
+@media (max-width: 599px) {
+  .control {
+    width: 76px;
+    margin: 0 4px;
+  }
+
+  .control--vinyl {
+    height: 76px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .control {
+    transition: none;
   }
 }
 </style>

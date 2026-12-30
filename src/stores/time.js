@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
 export const useTimeStore = defineStore(
   'time',
@@ -9,6 +9,25 @@ export const useTimeStore = defineStore(
 
     const timeLeft = ref(TIME)
     const isBreakTime = ref(false)
+    // 使用者自訂的專注秒數，沒有自訂就是 null
+    const customTime = ref(null)
+
+    // 專注秒數
+    const focusTime = computed(() => customTime.value ?? TIME)
+
+    // 目前這一輪的總秒數
+    const duration = computed(() => (isBreakTime.value ? TIME_BREAK : focusTime.value))
+
+    // 目前這一輪的進度 0 ~ 1
+    const progress = computed(() =>
+      Math.min(1, Math.max(0, 1 - timeLeft.value / duration.value)),
+    )
+
+    // 修改專注時間，並重設倒數
+    const setFocusMinutes = (minutes) => {
+      customTime.value = minutes * 60
+      resetTimeLeft()
+    }
 
     // 用傳入的結束時間重新計算剩餘秒數
     const updateTimeLeft = (endTime) => {
@@ -19,7 +38,7 @@ export const useTimeStore = defineStore(
     }
 
     const resetTimeLeft = () => {
-      timeLeft.value = isBreakTime.value ? TIME_BREAK : TIME
+      timeLeft.value = duration.value
     }
 
     const toggleBreak = () => {
@@ -29,6 +48,10 @@ export const useTimeStore = defineStore(
     return {
       timeLeft,
       isBreakTime,
+      customTime,
+      focusTime,
+      progress,
+      setFocusMinutes,
       updateTimeLeft,
       resetTimeLeft,
       toggleBreak,
@@ -37,6 +60,7 @@ export const useTimeStore = defineStore(
   {
     persist: {
       key: 'pomodoro-time',
+      pick: ['timeLeft', 'isBreakTime', 'customTime'],
     },
   },
 )
