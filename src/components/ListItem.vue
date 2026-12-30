@@ -1,36 +1,35 @@
 <template>
-  <tr>
-    <td>
-      <v-text-field
-        v-if="edit"
-        ref="textField"
-        v-model="model"
-        autofocus
-        hide-details="auto"
-        :rules="[rules.required(), rules.minLength(3)]"
-        variant="outlined"
-      />
+  <sticky-note :id="item.id">
+    <v-text-field
+      v-if="edit"
+      ref="textField"
+      v-model="model"
+      autofocus
+      hide-details="auto"
+      :rules="[rules.required(), rules.minLength(3)]"
+      variant="underlined"
+    />
 
-      <template v-else>{{ item.text }}</template>
-    </td>
+    <template v-else>{{ item.text }}</template>
 
-    <td>
+    <template #actions>
       <template v-if="edit">
-        <v-btn icon="mdi-undo" @click="cancelEdit"></v-btn>
-        <v-btn icon="mdi-check" @click="submitEdit"></v-btn>
+        <v-btn aria-label="取消編輯" icon="mdi-undo" variant="text" @click="cancelEdit"></v-btn>
+        <v-btn aria-label="儲存" icon="mdi-check" variant="text" @click="submitEdit"></v-btn>
       </template>
 
       <template v-else>
-        <v-btn icon="mdi-pencil" @click="startEdit"></v-btn>
-        <v-btn icon="mdi-delete" @click="emit('delete')"></v-btn>
+        <v-btn aria-label="編輯" icon="mdi-pencil" variant="text" @click="startEdit"></v-btn>
+        <v-btn aria-label="刪除" icon="mdi-delete" variant="text" @click="emit('delete')"></v-btn>
       </template>
-    </td>
-  </tr>
+    </template>
+  </sticky-note>
 </template>
 
 <script setup>
 import { ref, useTemplateRef } from 'vue'
 import { useRules } from 'vuetify'
+import StickyNote from '@/components/StickyNote.vue'
 
 const rules = useRules()
 

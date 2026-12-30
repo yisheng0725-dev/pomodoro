@@ -1,50 +1,84 @@
 <template>
   <v-container>
     <v-row>
-      <v-col class="d-flex justify-center" cols="12">
-        <digit-number
-          v-for="(text, idx) in timeLeftText"
-          :key="idx"
-          color="white"
-          :data="text"
-        ></digit-number>
+      <!-- 左邊：代辦事項，手機版排在倒數下面 -->
+      <v-col cols="12" md="5" order="2" order-md="1">
+        <h2 class="text-center">代辦事項</h2>
+
+        <note-board v-if="hasCurrentTodo || list.items.length > 0">
+          <!-- 目前事項已經從未完成取出，沒有 id，固定用 0 -->
+          <sticky-note v-if="hasCurrentTodo" :id="0">
+            <v-chip class="mb-2" color="primary" size="small" variant="flat">進行中</v-chip>
+            <div>{{ list.currentItem }}</div>
+          </sticky-note>
+
+          <sticky-note v-for="item in list.items" :id="item.id" :key="item.id">
+            {{ item.text }}
+          </sticky-note>
+        </note-board>
+
+        <div v-else class="text-center mt-4">
+          <p class="mb-4">沒有事項</p>
+          <v-btn prepend-icon="mdi-plus" to="/list">新增事項</v-btn>
+        </div>
       </v-col>
 
-      <v-col class="text-center" cols="12">
-        <h1>{{ list.currentItem || '沒有事項' }}</h1>
-      </v-col>
+      <!-- 右邊：倒數 -->
+      <v-col cols="12" md="7" order="1" order-md="2">
+        <v-row class="timer">
+          <v-col class="d-flex justify-center" cols="12">
+            <digit-number
+              v-for="(text, idx) in timeLeftText"
+              :key="idx"
+              class="digit"
+              color="rgb(var(--v-theme-digit))"
+              :data="text"
+            ></digit-number>
+          </v-col>
 
-      <v-col class="text-center" cols="12">
-        <!--
-          開始按鈕停用條件
-          1. 倒數中
-          2. 沒有目前事項也沒有未完成事項
-        -->
-        <v-btn
-          :disabled="
-            status === STATUS.COUNTING || (list.currentItem.length === 0 && list.items.length === 0)
-          "
-          icon="mdi-play"
-          @click="onStartClick"
-        ></v-btn>
-        <!--
-          暫停按鈕停用條件
-          1. 不是倒數中，因為只有倒數中才能暫停
-        -->
-        <v-btn
-          :disabled="status !== STATUS.COUNTING"
-          icon="mdi-pause"
-          @click="onPauseClick"
-        ></v-btn>
-        <!--
-          跳過按鈕停用條件
-          1. 目前沒有事項，因為有事項才能跳過
-        -->
-        <v-btn
-          :disabled="list.currentItem.length === 0"
-          icon="mdi-skip-next"
-          @click="finish"
-        ></v-btn>
+          <v-col class="text-center" cols="12">
+            <h1>{{ list.currentItem || '沒有事項' }}</h1>
+          </v-col>
+
+          <v-col class="text-center" cols="12">
+            <!--
+              開始按鈕停用條件
+              1. 倒數中
+              2. 沒有目前事項也沒有未完成事項
+            -->
+            <v-btn
+              class="mx-1"
+              color="primary"
+              :disabled="
+                status === STATUS.COUNTING || (list.currentItem.length === 0 && list.items.length === 0)
+              "
+              icon="mdi-play"
+              @click="onStartClick"
+            ></v-btn>
+            <!--
+              暫停按鈕停用條件
+              1. 不是倒數中，因為只有倒數中才能暫停
+            -->
+            <v-btn
+              class="mx-1"
+              color="primary"
+              :disabled="status !== STATUS.COUNTING"
+              icon="mdi-pause"
+              @click="onPauseClick"
+            ></v-btn>
+            <!--
+              跳過按鈕停用條件
+              1. 目前沒有事項，因為有事項才能跳過
+            -->
+            <v-btn
+              class="mx-1"
+              color="primary"
+              :disabled="list.currentItem.length === 0"
+              icon="mdi-skip-next"
+              @click="finish"
+            ></v-btn>
+          </v-col>
+        </v-row>
       </v-col>
     </v-row>
   </v-container>
@@ -54,6 +88,8 @@
 import { useWebNotification } from '@vueuse/core'
 import { computed, onUnmounted, ref } from 'vue'
 import DigitNumber from '@/components/DigitNumber.vue'
+import NoteBoard from '@/components/NoteBoard.vue'
+import StickyNote from '@/components/StickyNote.vue'
 import { useListStore } from '@/stores/list'
 import { useSettingsStore } from '@/stores/settings'
 import { useTimeStore } from '@/stores/time'
@@ -72,6 +108,9 @@ const STATUS = {
 const status = ref(STATUS.STOP)
 // 計時器
 let timer
+
+// 有正在做的代辦事項，休息不算
+const hasCurrentTodo = computed(() => list.currentItem.length > 0 && !time.isBreakTime)
 
 // 倒數時間文字
 const timeLeftText = computed(() => {
@@ -156,6 +195,23 @@ const onPauseClick = () => {
   status.value = STATUS.PAUSE
 }
 </script>
+
+<style scoped>
+/* 螢幕太窄時讓數字縮小，不要超出畫面 */
+.digit {
+  min-width: 0;
+  /* 像用筆寫在紙上，不要陰影 */
+  filter: none;
+}
+
+/* 代辦事項很多時，往下捲動仍看得到倒數 */
+@media (min-width: 840px) {
+  .timer {
+    position: sticky;
+    top: 88px;
+  }
+}
+</style>
 
 <route lang="yaml">
 meta:

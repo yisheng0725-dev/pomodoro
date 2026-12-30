@@ -20,28 +20,17 @@
           @update:focused="onNewItemFocusUpdate"
         />
 
-        <v-table>
-          <thead>
-            <tr>
-              <th>名稱</th>
-              <th>操作</th>
-            </tr>
-          </thead>
+        <note-board v-if="list.items.length > 0">
+          <list-item
+            v-for="item in list.items"
+            :key="item.id"
+            :item="item"
+            @delete="list.delItem(item.id)"
+            @update="(text) => list.editItem(item.id, text)"
+          />
+        </note-board>
 
-          <tbody>
-            <list-item
-              v-for="item in list.items"
-              :key="item.id"
-              :item="item"
-              @delete="list.delItem(item.id)"
-              @update="(text) => list.editItem(item.id, text)"
-            />
-
-            <tr v-if="list.items.length === 0">
-              <td colspan="2">沒有事項</td>
-            </tr>
-          </tbody>
-        </v-table>
+        <p v-else class="text-center">沒有事項</p>
       </v-col>
 
       <v-col cols="12">
@@ -49,28 +38,22 @@
       </v-col>
 
       <v-col cols="12">
-        <v-table>
-          <thead>
-            <tr>
-              <th>名稱</th>
-              <th>操作</th>
-            </tr>
-          </thead>
+        <note-board v-if="list.finishedItems.length > 0">
+          <sticky-note v-for="item in list.finishedItems" :id="item.id" :key="item.id" done>
+            {{ item.text }}
 
-          <tbody>
-            <tr v-for="item in list.finishedItems" :key="item.id">
-              <td>{{ item.text }}</td>
+            <template #actions>
+              <v-btn
+                aria-label="刪除"
+                icon="mdi-delete"
+                variant="text"
+                @click="list.delFinishedItem(item.id)"
+              ></v-btn>
+            </template>
+          </sticky-note>
+        </note-board>
 
-              <td>
-                <v-btn icon="mdi-delete" @click="list.delFinishedItem(item.id)"></v-btn>
-              </td>
-            </tr>
-
-            <tr v-if="list.finishedItems.length === 0">
-              <td colspan="2">沒有事項</td>
-            </tr>
-          </tbody>
-        </v-table>
+        <p v-else class="text-center">沒有事項</p>
       </v-col>
     </v-row>
   </v-container>
@@ -80,6 +63,8 @@
 import { nextTick, ref, useTemplateRef } from 'vue'
 import { useRules } from 'vuetify'
 import ListItem from '@/components/ListItem.vue'
+import NoteBoard from '@/components/NoteBoard.vue'
+import StickyNote from '@/components/StickyNote.vue'
 import { useListStore } from '@/stores/list'
 
 const rules = useRules()

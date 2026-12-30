@@ -84,6 +84,7 @@
 <script setup>
 defineProps({
   color: String,
+  borderColor: { type: String, default: 'transparent' },
   data: String,
 })
 </script>
@@ -92,7 +93,8 @@ defineProps({
 svg {
   width: 100px;
   height: 150px;
-  filter: drop-shadow(0px 0px 5px yellow);
+  overflow: visible;
+  filter: drop-shadow(0px 0px 5px black);
 }
 
 rect,
@@ -102,5 +104,7 @@ circle {
 
 .active {
   fill: v-bind(color);
+  stroke: v-bind(borderColor);
+  stroke-width: 8;
 }
 </style>
