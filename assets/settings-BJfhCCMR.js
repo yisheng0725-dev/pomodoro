@@ -1,1 +1,0 @@
-import{G as e,Gt as t,vn as n}from"./index-Bssw7Utb.js";var r=new URL(`alarm-BgEXsNyQ.mp3`,import.meta.url).href,i=new URL(`yay-BvpvSbeL.mp3`,import.meta.url).href,a=[{id:1,name:`鬧鐘`,file:r},{id:2,name:`Yay`,file:i}],o=e(`settings`,()=>{let e=n(1);return{selectedAlarmId:e,selectedAlarm:t(()=>a.find(t=>t.id===e.value))}});export{a as n,o as t};
